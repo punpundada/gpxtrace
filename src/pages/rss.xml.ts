@@ -23,13 +23,18 @@ export const GET: APIRoute = async ({ site }) => {
     })
     .join('\n');
 
+  const latestDate = tracks[0]?.entry.data.date || '2026-03-10';
+  const lastBuildDate = new Date(`${latestDate}T00:00:00Z`).toUTCString();
+
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0">
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
     <title>${escapeHtml(SITE_CONFIG.name)} — ${escapeHtml(SITE_CONFIG.tagline)}</title>
     <link>${baseUrl}/</link>
+    <atom:link href="${baseUrl}/rss.xml" rel="self" type="application/rss+xml" />
     <description>${escapeHtml(SITE_CONFIG.heroSubheadline)}</description>
     <language>en-us</language>
+    <lastBuildDate>${lastBuildDate}</lastBuildDate>
 ${itemsXml}
   </channel>
 </rss>

@@ -1,8 +1,10 @@
 /* Responsive Breakpoints: Tablet (<= 1024px) & Mobile (<= 640px) */
 @media (max-width: 1024px) {
   .site-header-inner {
+    height: auto;
     flex-wrap: wrap;
     padding-block: var(--space-3);
+    gap: var(--space-3);
   }
 
   .nav-links {
@@ -14,8 +16,8 @@
     border-top: 1px solid var(--color-border);
   }
 
-  .hero-intro,
-  .editorial-grid {
+  .editorial-grid,
+  .analysis-lower-grid {
     grid-template-columns: 1fr;
     gap: var(--space-5);
   }
@@ -47,10 +49,6 @@
     padding-block: var(--space-5);
   }
 
-  .site-header-inner {
-    gap: var(--space-2);
-  }
-
   .nav-actions {
     width: 100%;
     justify-content: space-between;
@@ -62,7 +60,6 @@
     white-space: nowrap;
   }
 
-  .hero-cta-cluster,
   .auto-review-panel,
   .prose-article,
   .verdict-sidebar,
@@ -72,10 +69,7 @@
 
   .hero-cta-buttons {
     flex-direction: column;
-  }
-
-  .hero-cta-buttons .btn {
-    width: 100%;
+    align-items: stretch;
   }
 
   .cockpit-topbar {
@@ -85,15 +79,15 @@
 
   .cockpit-controls {
     width: 100%;
-    justify-content: space-between;
+    justify-content: flex-start;
   }
 
   .map-viewport-wrap {
-    height: 18.5rem;
+    height: 18rem;
   }
 
   .elevation-svg-wrap {
-    height: 7.5rem;
+    height: 7rem;
   }
 
   .elevation-live-readout {
@@ -109,8 +103,9 @@
     grid-template-columns: 1fr;
   }
 
-  .feed-control-input,
-  .feed-control-select {
+  .feed-toolbar-group,
+  .feed-toolbar .feed-control-input,
+  .feed-toolbar .feed-control-select {
     width: 100%;
   }
 
@@ -124,7 +119,7 @@
   }
 
   .dropzone-inner {
-    padding: var(--space-5) var(--space-3);
+    padding: var(--space-5) var(--space-4);
   }
 
   .feedback-toast {
@@ -141,5 +136,10 @@
   *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
+  }
+
+  html.has-reveal [data-reveal] {
+    opacity: 1;
+    transform: none;
   }
 }

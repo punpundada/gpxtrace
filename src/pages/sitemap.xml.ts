@@ -8,11 +8,12 @@ export const GET: APIRoute = async ({ site }) => {
   const latestDate = tracks[0]?.entry.data.date || '2026-03-10';
 
   const urls = [
-    { loc: `${baseUrl}/`, lastmod: latestDate, priority: '1.0' },
-    { loc: `${baseUrl}/upload/`, lastmod: latestDate, priority: '0.8' },
+    { loc: `${baseUrl}/`, lastmod: latestDate, changefreq: 'weekly', priority: '1.0' },
+    { loc: `${baseUrl}/upload/`, lastmod: latestDate, changefreq: 'monthly', priority: '0.8' },
     ...tracks.map((t) => ({
       loc: `${baseUrl}/tracks/${t.slug}/`,
       lastmod: t.entry.data.date,
+      changefreq: 'monthly',
       priority: '0.9',
     })),
   ];
@@ -24,6 +25,7 @@ ${urls
     (u) => `  <url>
     <loc>${u.loc}</loc>
     <lastmod>${u.lastmod}</lastmod>
+    <changefreq>${u.changefreq}</changefreq>
     <priority>${u.priority}</priority>
   </url>`,
   )
