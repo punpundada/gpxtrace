@@ -136,18 +136,18 @@ export function createSavedReviewCard(item: SavedReviewRecord): HTMLElement {
 
   article.innerHTML = `
     <a href="${safeUrl}" class="track-card-preview">
-      <div>
-        <span class="badge badge-accent">${escapeHtml(String(item.activity || ''))} · Saved</span>
-        <p class="stat-subtext font-mono tabular">${escapeHtml(String(item.gpx?.filename || ''))}</p>
+      <div class="track-card-preview-meta">
+        <span class="track-card-activity">${escapeHtml(String(item.activity || ''))} · Saved</span>
+        <span class="meta-text font-mono tabular">${escapeHtml(String(item.gpx?.filename || ''))}</span>
       </div>
       <svg class="silhouette-svg" viewBox="0 0 ${silhouetteWidth} ${silhouetteHeight}" role="img" aria-label="Route trace">
         <path d="${escapeHtml(String(item.gpx?.silhouettePath || ''))}" class="silhouette-path"></path>
       </svg>
     </a>
     <div class="track-card-body">
-      <div class="track-card-meta">
-        <span class="badge">${escapeHtml(String(item.difficulty || ''))} · Effort ${Number(item.gpx?.effortScore || 0)}/100</span>
-        <span class="badge badge-rating tabular">★ ${Number(item.rating || 0).toFixed(1)}</span>
+      <div class="track-card-meta tabular">
+        <span>${escapeHtml(String(item.difficulty || ''))} · Effort ${Number(item.gpx?.effortScore || 0)}/100</span>
+        <span class="track-card-rating">${Number(item.rating || 0).toFixed(1)} / 5</span>
       </div>
       <h3 class="track-card-title">
         <a href="${safeUrl}">${escapeHtml(String(item.title || ''))}</a>
@@ -169,13 +169,13 @@ export function createSavedReviewCard(item: SavedReviewRecord): HTMLElement {
           </span>
         </div>
         <div class="mini-stat">
-          <span class="mini-stat-label">Moving Time</span>
+          <span class="mini-stat-label">Moving time</span>
           <span class="mini-stat-val">${formatDuration(Number(item.gpx?.movingDurationSec || 0))}</span>
         </div>
       </div>
-      <div class="cockpit-controls">
-        <a href="${safeUrl}" class="btn btn-secondary">
-          <span>Open Saved Review</span>
+      <div class="card-link-row">
+        <a href="${safeUrl}" class="card-text-link">
+          <span>Open saved review</span>
         </a>
         <button type="button" class="btn btn-secondary" data-delete-review="${escapeHtml(String(item.id || ''))}">
           <span>Delete</span>

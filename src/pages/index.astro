@@ -11,64 +11,54 @@ const allTracks = await loadAllTracks();
 const featuredTrack = allTracks[0];
 const baseUrl = getSiteBaseUrl(Astro.site);
 
-const homeJsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'WebSite',
-  name: SITE_CONFIG.name,
-  url: `${baseUrl}/`,
-  description: SITE_CONFIG.heroSubheadline,
-  mainEntity: {
-    '@type': 'ItemList',
-    itemListElement: allTracks.map((item, idx) => ({
-      '@type': 'ListItem',
-      position: idx + 1,
-      name: item.entry.data.title,
-      url: `${baseUrl}/tracks/${item.slug}/`,
-    })),
+const homeJsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: SITE_CONFIG.name,
+    url: `${baseUrl}/`,
+    inLanguage: 'en',
+    description: SITE_CONFIG.heroSubheadline,
+    publisher: {
+      '@type': 'Organization',
+      name: SITE_CONFIG.name,
+      url: `${baseUrl}/`,
+    },
+    mainEntity: {
+      '@type': 'ItemList',
+      itemListElement: allTracks.map((item, idx) => ({
+        '@type': 'ListItem',
+        position: idx + 1,
+        name: item.entry.data.title,
+        description: item.entry.data.summary,
+        url: `${baseUrl}/tracks/${item.slug}/`,
+      })),
+    },
   },
-};
+];
 ---
 
-<BaseLayout jsonLd={homeJsonLd}>
+<BaseLayout hasMap={Boolean(featuredTrack)} tags={['GPX trail maps', 'elevation profiles', 'hiking route reviews', 'trail running', 'gravel cycling']} jsonLd={homeJsonLd}>
   <section class="hero-section">
     <div class="container">
       <div class="hero-intro">
         <div>
-          <div class="section-eyebrow">
-            <Icon name="compass" size={15} />
-            <span>Trail Maps &amp; Route Reviews</span>
-          </div>
+          <span class="section-eyebrow">Trail maps &amp; route reviews</span>
           <h1 class="hero-title">{SITE_CONFIG.heroHeadline}</h1>
           <p class="hero-lead">{SITE_CONFIG.heroSubheadline}</p>
         </div>
 
-        <div class="hero-cta-cluster">
-          <span class="badge badge-accent">Share Your Route</span>
-          <p class="section-subtitle">
-            Upload a GPS track file from your watch or phone to see the route on the map,
-            check the steepest climbs, and write your own trail review.
-          </p>
-          <div class="hero-cta-buttons">
-            <a href={withBase('/upload/')} class="btn btn-primary btn-lg">
-              <Icon name="upload" size={18} />
-              <span>{SITE_CONFIG.primaryCtaLabel}</span>
-              <Icon name="arrow-right" size={16} class="icon-nudge" />
-            </a>
-            <a href={withBase('/#dispatches')} class="btn btn-secondary btn-lg">
-              <span>{SITE_CONFIG.secondaryCtaLabel}</span>
-            </a>
-          </div>
-          <span class="hero-cta-note">
-            Free to use · Private &amp; instant · Detailed trail map and climb breakdown
-          </span>
-        </div>
+        <a href={withBase('/#dispatches')} class="hero-meta-link">
+          <span>{allTracks.length} published dispatches</span>
+          <Icon name="arrow-right" size={16} />
+        </a>
       </div>
 
       {featuredTrack && (
         <div class="dual-review-layout">
           <TrackMap
             gpx={featuredTrack.gpx}
-            title={`Featured Dispatch: ${featuredTrack.entry.data.title}`}
+            title={featuredTrack.entry.data.title}
             cockpitId="hero-cockpit"
           />
           <AutomatedReviewPanel gpx={featuredTrack.gpx} panelId="hero-auto-review" />
@@ -81,13 +71,10 @@ const homeJsonLd = {
     <div class="container">
       <div class="section-header">
         <div>
-          <div class="section-eyebrow">
-            <Icon name="mountain" size={15} />
-            <span>Published Route Reviews</span>
-          </div>
-          <h2 class="section-title">Field-Tested GPX Track Dispatches</h2>
+          <span class="section-eyebrow">Published dispatches</span>
+          <h2 class="section-title">Field-tested GPX track reviews</h2>
           <p class="section-subtitle">
-            Every post pairs an automated GPX gradient &amp; crux analysis with our written field review.
+            Each dispatch pairs gradient telemetry with written notes on surface, water, and pacing.
           </p>
         </div>
 
@@ -103,13 +90,13 @@ const homeJsonLd = {
         </div>
       </div>
 
-      <div class="cockpit-topbar feed-toolbar">
-        <div class="cockpit-controls">
+      <div class="feed-toolbar">
+        <div class="feed-toolbar-group">
           <input
             type="search"
             id="feed-search-input"
             class="form-input feed-control-input"
-            placeholder="Search trail or region…"
+            placeholder="Search trails"
             aria-label="Search tracks by name or location"
           />
           <select
@@ -117,24 +104,24 @@ const homeJsonLd = {
             class="form-select feed-control-select"
             aria-label="Filter by difficulty"
           >
-            <option value="all">All Difficulties</option>
+            <option value="all">All difficulties</option>
             {DIFFICULTY_LEVELS.map((diff) => (
               <option value={diff}>{diff}</option>
             ))}
           </select>
         </div>
 
-        <div class="cockpit-controls">
-          <label for="feed-sort-select" class="stat-subtext">Sort:</label>
+        <div class="feed-toolbar-group">
+          <label for="feed-sort-select" class="stat-subtext">Sort</label>
           <select
             id="feed-sort-select"
             class="form-select feed-control-select"
             aria-label="Sort tracks"
           >
-            <option value="newest">Featured &amp; Newest</option>
-            <option value="rating">Highest Rated</option>
-            <option value="gain">Most Elevation Gain</option>
-            <option value="distance">Longest Distance</option>
+            <option value="newest">Newest</option>
+            <option value="rating">Highest rated</option>
+            <option value="gain">Most elevation gain</option>
+            <option value="distance">Longest distance</option>
           </select>
         </div>
       </div>
@@ -144,7 +131,7 @@ const homeJsonLd = {
       </div>
 
       <p class="auto-verdict-callout feed-empty-state" id="feed-empty-state" data-visible="false">
-        No GPX track reviews match your current search and filter selection.
+        No track reviews match your current search and filter selection.
       </p>
     </div>
   </section>
@@ -228,7 +215,6 @@ const homeJsonLd = {
     diffSelect?.addEventListener('change', applyFeedFiltersAndSort);
     sortSelect?.addEventListener('change', applyFeedFiltersAndSort);
 
-    // Render any browser-saved custom GPX reviews from localStorage
     const savedList = getSavedReviews();
     if (feedGrid && savedList.length > 0) {
       for (const item of savedList) {

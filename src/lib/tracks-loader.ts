@@ -10,26 +10,33 @@ export interface LoadedTrackEntry {
   rawGpxXml: string;
 }
 
+let cachedTracksPromise: Promise<LoadedTrackEntry[]> | null = null;
+
 export async function loadAllTracks(): Promise<LoadedTrackEntry[]> {
-  const entries = await getCollection('tracks');
-  const loaded: LoadedTrackEntry[] = [];
+  if (!cachedTracksPromise) {
+    cachedTracksPromise = (async () => {
+      const entries = await getCollection('tracks');
+      const loaded = await Promise.all(
+        entries.map(async (entry) => {
+          const gpxPath = path.join(process.cwd(), 'public', 'gpx', entry.data.gpxFile);
+          const rawGpxXml = await fs.readFile(gpxPath, 'utf-8');
+          const gpx = parseGpxXml(rawGpxXml, entry.data.gpxFile);
+          return {
+            entry,
+            slug: entry.id,
+            gpx,
+            rawGpxXml,
+          };
+        }),
+      );
 
-  for (const entry of entries) {
-    const gpxPath = path.join(process.cwd(), 'public', 'gpx', entry.data.gpxFile);
-    const rawGpxXml = await fs.readFile(gpxPath, 'utf-8');
-    const gpx = parseGpxXml(rawGpxXml, entry.data.gpxFile);
-    loaded.push({
-      entry,
-      slug: entry.id,
-      gpx,
-      rawGpxXml,
-    });
+      return loaded.sort((a, b) => {
+        if (a.entry.data.featured !== b.entry.data.featured) {
+          return a.entry.data.featured ? -1 : 1;
+        }
+        return b.entry.data.date.localeCompare(a.entry.data.date);
+      });
+    })();
   }
-
-  return loaded.sort((a, b) => {
-    if (a.entry.data.featured !== b.entry.data.featured) {
-      return a.entry.data.featured ? -1 : 1;
-    }
-    return b.entry.data.date.localeCompare(a.entry.data.date);
-  });
+  return cachedTracksPromise;
 }

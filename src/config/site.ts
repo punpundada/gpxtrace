@@ -11,13 +11,13 @@ export const SITE_CONFIG = {
   siteUrl: 'https://username.github.io/gpxtrace',
   faviconPath: withBase('/favicon.svg'),
   ogImagePath: withBase('/og-card.svg'),
-  themeColor: '#d9480f',
-  tagline: 'Trail Maps, Climb Profiles & Honest Route Reviews',
-  heroHeadline: 'Explore every switchback, climb, and honest trail review before you head out.',
+  themeColor: '#c8400c',
+  tagline: 'Trail maps, climb profiles & field-tested route reviews',
+  heroHeadline: 'Every switchback, climb, and honest trail review before you head out',
   heroSubheadline:
-    'View detailed trail maps and elevation profiles, see where the steepest climbs are, and read or share real-world route reviews.',
-  primaryCtaLabel: 'Upload & Review a Route',
-  secondaryCtaLabel: 'Browse Trail Reviews',
+    'Inspect interactive GPX maps, gradient breakdowns, and field-tested route notes from real outings.',
+  primaryCtaLabel: 'Upload GPX',
+  secondaryCtaLabel: 'Browse dispatches',
   defaultUnit: 'metric' as 'metric' | 'imperial',
   storageKeys: {
     unitSystem: 'gpxtrace_unit_system',
@@ -133,5 +133,5 @@ export type DifficultyLevel = (typeof DIFFICULTY_LEVELS)[number];
 
 export const ICON_CONFIG = {
   viewBox: '0 0 24 24',
-  strokeWidth: 1.75,
+  strokeWidth: 1.5,
 } as const;

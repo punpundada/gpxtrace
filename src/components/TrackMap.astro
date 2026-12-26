@@ -1,4 +1,5 @@
 ---
+import 'leaflet/dist/leaflet.css';
 import { MAP_CONFIG, SVG_CHART_CONFIG } from '../config/site';
 import type { GpxTrackAnalysis } from '../lib/gpx';
 import Icon from './Icon.astro';
@@ -24,12 +25,8 @@ const bottomY = profileHeight - padBottom;
 >
   <div class="cockpit-topbar">
     <div class="cockpit-title-group">
-      <span class="badge badge-accent">
-        <Icon name="map-pin" size={14} />
-        <span>Exact GPX Trace</span>
-      </span>
       <span class="cockpit-track-title" data-cockpit-title>{title}</span>
-      <span class="badge font-mono tabular" data-cockpit-filename>{gpx.filename}</span>
+      <span class="meta-text font-mono tabular" data-cockpit-filename>{gpx.filename}</span>
     </div>
 
     <div class="cockpit-controls">
@@ -58,7 +55,7 @@ const bottomY = profileHeight - padBottom;
         data-toggle-gradient
         aria-pressed="false"
       >
-        <span>Slope Colors</span>
+        <span>Slope colors</span>
       </button>
 
       <button
@@ -67,12 +64,12 @@ const bottomY = profileHeight - padBottom;
         data-toggle-crux
         aria-pressed="false"
       >
-        <span>Highlight Crux</span>
+        <span>Highlight crux</span>
       </button>
 
       <button type="button" class="btn btn-secondary" data-fit-bounds>
-        <Icon name="compass" size={15} />
-        <span>Center Track</span>
+        <Icon name="compass" size={16} />
+        <span>Center</span>
       </button>
     </div>
   </div>
@@ -90,17 +87,17 @@ const bottomY = profileHeight - padBottom;
   <div class="elevation-dock">
     <div class="elevation-dock-header">
       <span class="elevation-label">
-        Elevation Profile (Move across the chart to see that spot on the map)
+        Elevation profile <span class="meta-text">· Hover to scrub map</span>
       </span>
       <div class="elevation-live-readout tabular">
         <span>
-          Dist: <strong data-live-dist>{gpx.totalDistanceKm.toFixed(2)} km</strong>
+          Dist <strong data-live-dist>{gpx.totalDistanceKm.toFixed(2)} km</strong>
         </span>
         <span>
-          Alt: <strong data-live-ele>{gpx.minElevationM} m</strong>
+          Alt <strong data-live-ele>{gpx.minElevationM} m</strong>
         </span>
         <span>
-          Grade: <strong data-live-grade>0.0%</strong>
+          Grade <strong data-live-grade>0.0%</strong>
         </span>
         <span class="font-mono" data-live-coord>
           {gpx.startCoord[0].toFixed(4)}, {gpx.startCoord[1].toFixed(4)}
@@ -167,10 +164,23 @@ const bottomY = profileHeight - padBottom;
   import { mountTrackCockpit } from '../lib/map-controller';
   import type { GpxTrackAnalysis } from '../lib/gpx';
 
-  document.querySelectorAll<HTMLElement>('[data-track-cockpit]').forEach((el) => {
-    const raw = el.dataset.gpxPayload;
-    if (raw) {
-      mountTrackCockpit(el, JSON.parse(raw) as GpxTrackAnalysis);
-    }
-  });
+  function initCockpits() {
+    document.querySelectorAll<HTMLElement>('[data-track-cockpit]').forEach((el) => {
+      const raw = el.dataset.gpxPayload;
+      if (!raw) return;
+      try {
+        mountTrackCockpit(el, JSON.parse(raw) as GpxTrackAnalysis);
+      } catch (err) {
+        console.error('Failed to mount GPX map cockpit:', err);
+        const text = el.querySelector<HTMLElement>('[data-loading-text]');
+        if (text) text.textContent = 'Unable to initialize map. Try reloading the page.';
+      }
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initCockpits, { once: true });
+  } else {
+    initCockpits();
+  }
 </script>

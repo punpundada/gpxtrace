@@ -3,34 +3,55 @@ import AutomatedReviewPanel from '../components/AutomatedReviewPanel.astro';
 import Icon from '../components/Icon.astro';
 import ReviewEditorForm from '../components/ReviewEditorForm.astro';
 import TrackMap from '../components/TrackMap.astro';
-import { SVG_CHART_CONFIG } from '../config/site';
+import { getSiteBaseUrl, SITE_CONFIG, SVG_CHART_CONFIG } from '../config/site';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { loadAllTracks } from '../lib/tracks-loader';
 
 const allTracks = await loadAllTracks();
 const starterTrack = allTracks[0];
 const { barWidth, barHeight } = SVG_CHART_CONFIG;
+const baseUrl = getSiteBaseUrl(Astro.site);
+
+const uploadJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: `${SITE_CONFIG.name} GPX Route Builder`,
+  url: `${baseUrl}/upload/`,
+  applicationCategory: 'SportsApplication',
+  operatingSystem: 'Any',
+  inLanguage: 'en',
+  description:
+    'Upload a GPS track file (.gpx) to inspect interactive route maps, elevation profiles, slope breakdowns, and write trail reviews.',
+  offers: {
+    '@type': 'Offer',
+    price: '0',
+    priceCurrency: 'USD',
+  },
+  featureList: [
+    'Interactive OpenStreetMap and OpenTopoMap GPX viewer',
+    'Synchronized elevation profile scrubbing',
+    'Automatic slope gradient and crux climb analysis',
+    'Client-side trail review builder and Markdown export',
+  ],
+};
 ---
 
 <BaseLayout
-  title="Upload & Review a Route — GPXTrace"
-  description="Upload a GPS track file to see the route on the map, check the climb profile, and write a trail review."
+  title="Upload GPX — GPXTrace"
+  description="Upload a GPS track file to inspect the route map, check the climb profile, and write a trail review."
+  hasMap={true}
+  tags={['GPX viewer', 'GPX elevation analyzer', 'route builder', 'trail review']}
+  jsonLd={uploadJsonLd}
 >
   <section class="section-block-tight">
     <div class="container">
       <div class="section-header">
         <div>
-          <div class="section-eyebrow">
-            <Icon name="upload" size={15} />
-            <span>Route Map &amp; Review Builder</span>
-          </div>
-          <h1 class="hero-title">
-            Upload your GPS track to map the route and write a trail review.
-          </h1>
+          <span class="section-eyebrow">Route builder</span>
+          <h1 class="hero-title">Upload a GPS track to map the route and write a review</h1>
           <p class="hero-lead">
-            Select a track file exported from your GPS watch, cycling computer, or hiking app.
-            Your route map, elevation profile, and climb summary will appear right away so you can
-            add your trail notes.
+            Drop a .gpx file from your watch or phone to inspect the map, gradient breakdown, and
+            draft your field notes.
           </p>
         </div>
       </div>
@@ -43,21 +64,19 @@ const { barWidth, barHeight } = SVG_CHART_CONFIG;
           data-dragover="false"
         >
           <span class="brand-mark">
-            <Icon name="upload" size={20} />
+            <Icon name="upload" size={16} />
           </span>
-          <h2 class="section-title">Drop your .GPX track file here, or click to browse</h2>
+          <h2 class="section-title">Drop a .gpx file here, or browse</h2>
           <p class="section-subtitle">
-            Works with standard GPS track files from Garmin, Strava, AllTrails, Komoot, Apple Watch,
-            and other outdoor apps.
+            Compatible with standard GPX exports from Garmin, Strava, AllTrails, Komoot, and Apple Watch.
           </p>
           <div class="cockpit-controls">
             <span class="btn btn-primary">
               <Icon name="upload" size={16} />
-              <span>Choose GPS Track File</span>
+              <span>Choose GPX file</span>
             </span>
             <button type="button" class="btn btn-secondary" id="load-sample-btn">
-              <Icon name="compass" size={16} />
-              <span>Try Sample Route ({starterTrack.entry.data.gpxFile})</span>
+              <span>Load sample route</span>
             </button>
           </div>
           <input
@@ -116,7 +135,7 @@ const { barWidth, barHeight } = SVG_CHART_CONFIG;
 
   <div class="feedback-toast" id="feedback-toast" data-visible="false" role="status" aria-live="polite">
     <Icon name="check" size={16} />
-    <span id="feedback-toast-text">Review saved!</span>
+    <span id="feedback-toast-text">Review saved</span>
   </div>
 
   <script
