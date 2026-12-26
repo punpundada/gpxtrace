@@ -97,12 +97,22 @@ export function escapeHtml(value: string): string {
   );
 }
 
+function decodeXmlEntities(value: string): string {
+  return value
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&apos;/g, "'");
+}
+
 export function parseGpxXml(xml: string, filename = 'track.gpx'): GpxTrackAnalysis {
   const xmlWithoutWpts = xml.replace(/<wpt\b[\s\S]*?<\/wpt>/gi, '');
   const nameMatch = xmlWithoutWpts.match(
     /<name>\s*<!\[CDATA\[(.*?)\]\]>\s*<\/name>|<name>([^<]+)<\/name>/i,
   );
-  const trackName = (nameMatch?.[1] || nameMatch?.[2] || filename.replace(/\.gpx$/i, '')).trim();
+  const rawName = nameMatch?.[1] ?? (nameMatch?.[2] ? decodeXmlEntities(nameMatch[2]) : '');
+  const trackName = (rawName || filename.replace(/\.gpx$/i, '')).trim();
 
   // shortcut: regex parser handles standard <trkpt> and <rtept> nodes (including self-closing), upgrade if namespace-prefixed XML schemas are needed
   const ptRegex = /<(?:trkpt|rtept)\b([^>]*?)(?:\/>|>([\s\S]*?)<\/(?:trkpt|rtept)>)/gi;

@@ -94,7 +94,11 @@ export function mountTrackCockpit(
   };
 
   osmLayer.once('load', markLoaded);
+  osmLayer.once('tileerror', markLoaded);
+  topoLayer.once('load', markLoaded);
+  topoLayer.once('tileerror', markLoaded);
   window.setTimeout(markLoaded, 900);
+  window.requestAnimationFrame(() => map.invalidateSize());
 
   const featureGroup = L.featureGroup().addTo(map);
   const splitsGroup = L.layerGroup().addTo(map);
@@ -360,9 +364,12 @@ export function mountTrackCockpit(
   };
 
   if (svgWrap) {
+    let cachedRect: DOMRect | null = null;
+    let rafId = 0;
+
     const getSampleAtClientX = (clientX: number): SampledProfilePoint | null => {
       if (!currentAnalysis || currentAnalysis.sampledPoints.length === 0) return null;
-      const rect = svgWrap.getBoundingClientRect();
+      const rect = cachedRect ?? svgWrap.getBoundingClientRect();
       const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / Math.max(1, rect.width)));
       const idx = Math.min(
         currentAnalysis.sampledPoints.length - 1,
@@ -371,14 +378,45 @@ export function mountTrackCockpit(
       return currentAnalysis.sampledPoints[idx];
     };
 
+    svgWrap.addEventListener('pointerenter', () => {
+      cachedRect = svgWrap.getBoundingClientRect();
+    });
+
+    window.addEventListener(
+      'resize',
+      () => {
+        cachedRect = null;
+      },
+      { passive: true },
+    );
+
+    let pendingClientX: number | null = null;
     svgWrap.addEventListener('pointermove', (e) => {
+      if (rafId) {
+        pendingClientX = e.clientX;
+        return;
+      }
       const pt = getSampleAtClientX(e.clientX);
-      if (!pt) return;
-      svgWrap.dataset.active = 'true';
-      updateHoverReadout(pt, true);
+      if (pt) {
+        svgWrap.dataset.active = 'true';
+        updateHoverReadout(pt, true);
+      }
+      rafId = window.requestAnimationFrame(() => {
+        rafId = 0;
+        if (pendingClientX !== null) {
+          const x = pendingClientX;
+          pendingClientX = null;
+          const nextPt = getSampleAtClientX(x);
+          if (nextPt) {
+            svgWrap.dataset.active = 'true';
+            updateHoverReadout(nextPt, true);
+          }
+        }
+      });
     });
 
     svgWrap.addEventListener('click', (e) => {
+      cachedRect = svgWrap.getBoundingClientRect();
       const pt = getSampleAtClientX(e.clientX);
       if (!pt) return;
       svgWrap.dataset.active = 'true';
@@ -387,6 +425,11 @@ export function mountTrackCockpit(
     });
 
     svgWrap.addEventListener('pointerleave', () => {
+      cachedRect = null;
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
       svgWrap.dataset.active = 'false';
       if (hoverMarker) {
         hoverMarker.setStyle({ fillOpacity: 0, opacity: 0 });

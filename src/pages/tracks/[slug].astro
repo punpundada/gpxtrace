@@ -31,6 +31,8 @@ const { Content } = await render(entry);
 const baseUrl = getSiteBaseUrl(Astro.site);
 const trackUrl = `${baseUrl}/tracks/${slug}/`;
 
+const ogImageUrl = new URL(SITE_CONFIG.ogImagePath, new URL(baseUrl).origin).toString();
+
 const trackJsonLd = [
   {
     '@context': 'https://schema.org',
@@ -38,8 +40,30 @@ const trackJsonLd = [
     headline: data.title,
     description: data.summary,
     datePublished: data.date,
+    dateModified: data.date,
+    inLanguage: 'en',
     articleSection: data.activity,
+    keywords: [data.activity, data.difficulty, data.location, 'GPX route', 'trail review'].join(', '),
+    image: ogImageUrl,
     url: trackUrl,
+    mainEntityOfPage: {
+      '@type': 'WebPage',
+      '@id': trackUrl,
+    },
+    author: {
+      '@type': 'Organization',
+      name: SITE_CONFIG.name,
+      url: `${baseUrl}/`,
+    },
+    publisher: {
+      '@type': 'Organization',
+      name: SITE_CONFIG.name,
+      url: `${baseUrl}/`,
+      logo: {
+        '@type': 'ImageObject',
+        url: ogImageUrl,
+      },
+    },
     about: {
       '@type': 'Place',
       name: data.location,
@@ -49,10 +73,21 @@ const trackJsonLd = [
         longitude: gpx.startCoord[1],
         elevation: gpx.maxElevationM,
       },
+      additionalProperty: [
+        { '@type': 'PropertyValue', name: 'Distance', value: `${gpx.totalDistanceKm.toFixed(2)} km` },
+        { '@type': 'PropertyValue', name: 'Elevation Gain', value: `${gpx.elevationGainM} m` },
+        { '@type': 'PropertyValue', name: 'Max Elevation', value: `${gpx.maxElevationM} m` },
+        { '@type': 'PropertyValue', name: 'Difficulty', value: data.difficulty },
+        { '@type': 'PropertyValue', name: 'Effort Index', value: `${gpx.effortScore}/100` },
+      ],
     },
     review: {
       '@type': 'Review',
       reviewBody: data.summary,
+      author: {
+        '@type': 'Organization',
+        name: SITE_CONFIG.name,
+      },
       reviewRating: {
         '@type': 'Rating',
         ratingValue: data.rating,
@@ -74,6 +109,12 @@ const trackJsonLd = [
       {
         '@type': 'ListItem',
         position: 2,
+        name: 'Dispatches',
+        item: `${baseUrl}/#dispatches`,
+      },
+      {
+        '@type': 'ListItem',
+        position: 3,
         name: data.title,
         item: trackUrl,
       },
@@ -83,32 +124,36 @@ const trackJsonLd = [
 ---
 
 <BaseLayout
-  title={`${data.title} — ${SITE_CONFIG.name} Review`}
+  title={`${data.title} — ${SITE_CONFIG.name}`}
   description={data.summary}
   ogType="article"
   publishedDate={data.date}
   category={data.activity}
+  tags={[data.activity, data.difficulty, data.location, 'GPX route']}
+  hasMap={true}
   jsonLd={trackJsonLd}
 >
   <article class="section-block-tight">
     <div class="container">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href={withBase('/')} data-astro-prefetch>Home</a>
+        <span aria-hidden="true">/</span>
+        <a href={withBase('/#dispatches')}>Dispatches</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{data.title}</span>
+      </nav>
+
       <div class="section-header">
         <div>
-          <div class="section-eyebrow">
-            <Icon name="map-pin" size={15} />
-            <span>{data.location} · {data.activity}</span>
-          </div>
+          <span class="section-eyebrow">{data.location} · {data.activity}</span>
           <h1 class="hero-title">{data.title}</h1>
           <p class="hero-lead">{data.subtitle}</p>
         </div>
 
-        <div class="cockpit-controls">
-          <span class="badge badge-rating tabular">
-            <Icon name="star" size={14} />
-            <span>{data.rating.toFixed(1)} / 5.0 Author Rating</span>
-          </span>
+        <div class="cockpit-controls tabular">
+          <span class="badge badge-rating">{data.rating.toFixed(1)} / 5.0</span>
           <span class="badge badge-accent">{data.difficulty}</span>
-          <time class="badge font-mono tabular" datetime={data.date}>{data.date}</time>
+          <time class="meta-text font-mono" datetime={data.date}>{data.date}</time>
         </div>
       </div>
 
@@ -117,12 +162,9 @@ const trackJsonLd = [
 
         <AutomatedReviewPanel gpx={gpx} panelId="detail-auto-review" />
 
-        <div class="editorial-grid">
+        <div class="editorial-grid" data-reveal>
           <div class="prose-article">
-            <div class="section-eyebrow">
-              <Icon name="compass" size={15} />
-              <span>Written Trail Review &amp; Field Notes</span>
-            </div>
+            <span class="section-eyebrow">Field notes</span>
             <div class="prose-content">
               <Content />
             </div>
@@ -130,20 +172,17 @@ const trackJsonLd = [
 
           <aside class="verdict-sidebar" aria-label="Track Verdict and GPX Download">
             <div>
-              <div class="section-eyebrow">
-                <Icon name="check" size={15} />
-                <span>Field Summary</span>
-              </div>
-              <h2 class="section-title">Author Verdict &amp; Gear</h2>
+              <span class="section-eyebrow">Field summary</span>
+              <h2 class="section-title">Verdict &amp; gear</h2>
             </div>
 
             <ul class="verdict-list">
               <li class="verdict-item">
-                <span class="verdict-item-label">Author Rating</span>
-                <span class="verdict-item-value tabular">★ {data.rating.toFixed(1)} / 5.0</span>
+                <span class="verdict-item-label">Author rating</span>
+                <span class="verdict-item-value tabular">{data.rating.toFixed(1)} / 5.0</span>
               </li>
               <li class="verdict-item">
-                <span class="verdict-item-label">Auto Effort Score</span>
+                <span class="verdict-item-label">Effort score</span>
                 <span class="verdict-item-value tabular">{gpx.effortScore} / 100 ({gpx.effortCategory})</span>
               </li>
               <li class="verdict-item">
@@ -151,46 +190,43 @@ const trackJsonLd = [
                 <span class="verdict-item-value">{data.surface}</span>
               </li>
               <li class="verdict-item">
-                <span class="verdict-item-label">Best Window</span>
+                <span class="verdict-item-label">Best window</span>
                 <span class="verdict-item-value">{data.bestSeason}</span>
               </li>
               <li class="verdict-item">
-                <span class="verdict-item-label">Water Points</span>
+                <span class="verdict-item-label">Water points</span>
                 <span class="verdict-item-value">{data.waterNotes}</span>
               </li>
               <li class="verdict-item">
-                <span class="verdict-item-label">Recommended Gear</span>
+                <span class="verdict-item-label">Recommended gear</span>
                 <span class="verdict-item-value">{data.gearCallout}</span>
               </li>
               <li class="verdict-item">
-                <span class="verdict-item-label">GPX File</span>
+                <span class="verdict-item-label">GPX file</span>
                 <span class="verdict-item-value font-mono">{data.gpxFile}</span>
               </li>
             </ul>
 
-            <a
-              href={withBase(`/gpx/${data.gpxFile}`)}
-              download={data.gpxFile}
-              class="btn btn-primary btn-lg"
-            >
-              <Icon name="download" size={18} />
-              <span>Download Exact .GPX File</span>
-            </a>
+            <div class="verdict-actions">
+              <a
+                href={withBase(`/gpx/${data.gpxFile}`)}
+                download={data.gpxFile}
+                class="btn btn-primary btn-lg"
+              >
+                <Icon name="download" size={16} />
+                <span>Download .gpx</span>
+              </a>
 
-            <button
-              type="button"
-              class="btn btn-secondary"
-              id="copy-summary-btn"
-              data-share-summary={`${data.title} — ${gpx.totalDistanceKm.toFixed(2)} km · +${gpx.elevationGainM}m climb · Effort ${gpx.effortScore}/100`}
-            >
-              <Icon name="check" size={16} />
-              <span id="copy-summary-label">Copy Route Summary &amp; Link</span>
-            </button>
-
-            <a href={withBase('/upload/')} class="btn btn-secondary">
-              <Icon name="upload" size={16} />
-              <span>Upload &amp; Review Another GPX</span>
-            </a>
+              <button
+                type="button"
+                class="btn btn-secondary"
+                id="copy-summary-btn"
+                data-share-summary={`${data.title} — ${gpx.totalDistanceKm.toFixed(2)} km · +${gpx.elevationGainM}m climb · Effort ${gpx.effortScore}/100`}
+              >
+                <Icon name="check" size={16} />
+                <span id="copy-summary-label">Copy summary</span>
+              </button>
+            </div>
           </aside>
         </div>
 
@@ -198,14 +234,12 @@ const trackJsonLd = [
           <section aria-label="More Track Dispatches">
             <div class="section-header">
               <div>
-                <div class="section-eyebrow">
-                  <Icon name="mountain" size={15} />
-                  <span>Continue Exploring</span>
-                </div>
-                <h2 class="section-title">More Field-Tested GPX Dispatches</h2>
+                <span class="section-eyebrow">Continue exploring</span>
+                <h2 class="section-title">More field-tested dispatches</h2>
               </div>
-              <a href={withBase('/#dispatches')} class="btn btn-secondary">
-                <span>View All Dispatches</span>
+              <a href={withBase('/#dispatches')} class="hero-meta-link">
+                <span>All dispatches</span>
+                <Icon name="arrow-right" size={16} />
               </a>
             </div>
             <div class="tracks-grid">
@@ -227,9 +261,9 @@ const trackJsonLd = [
       const text = `${summary}\n${window.location.href}`;
       try {
         await navigator.clipboard.writeText(text);
-        if (copyLabel) copyLabel.textContent = 'Copied Summary & Link!';
+        if (copyLabel) copyLabel.textContent = 'Copied summary';
         window.setTimeout(() => {
-          if (copyLabel) copyLabel.textContent = 'Copy Route Summary & Link';
+          if (copyLabel) copyLabel.textContent = 'Copy summary';
         }, 2400);
       } catch {
         // Ignore clipboard permission errors

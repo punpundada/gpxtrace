@@ -14,20 +14,17 @@ const { starterTrack } = Astro.props;
   <form class="prose-article" id="review-editor-form">
     <div class="auto-review-header">
       <div>
-        <div class="section-eyebrow">
-          <Icon name="star" size={15} />
-          <span>Written Blog Review &amp; Rating</span>
-        </div>
-        <h2 class="section-title">Write Your Trail Dispatch</h2>
+        <span class="section-eyebrow">Field notes</span>
+        <h2 class="section-title">Write your trail dispatch</h2>
       </div>
-      <span class="badge font-mono" id="active-gpx-badge">
+      <span class="meta-text font-mono" id="active-gpx-badge">
         {starterTrack.gpx.filename}
       </span>
     </div>
 
     <div class="form-grid">
       <div class="form-field form-field-full">
-        <label class="form-label" for="field-title">Specific Review Headline</label>
+        <label class="form-label" for="field-title">Review headline</label>
         <input
           class="form-input"
           id="field-title"
@@ -39,7 +36,7 @@ const { starterTrack } = Astro.props;
       </div>
 
       <div class="form-field form-field-full">
-        <label class="form-label" for="field-subtitle">Subtitle / Hook</label>
+        <label class="form-label" for="field-subtitle">Subtitle</label>
         <input
           class="form-input"
           id="field-subtitle"
@@ -51,7 +48,7 @@ const { starterTrack } = Astro.props;
       </div>
 
       <div class="form-field">
-        <label class="form-label" for="field-location">Region / Trailhead</label>
+        <label class="form-label" for="field-location">Region or trailhead</label>
         <input
           class="form-input"
           id="field-location"
@@ -63,7 +60,7 @@ const { starterTrack } = Astro.props;
       </div>
 
       <div class="form-field">
-        <label class="form-label" for="field-activity">Activity Type</label>
+        <label class="form-label" for="field-activity">Activity type</label>
         <select class="form-select" id="field-activity" name="activity">
           {ACTIVITY_TYPES.map((act) => (
             <option value={act} selected={act === starterTrack.entry.data.activity}>
@@ -74,7 +71,7 @@ const { starterTrack } = Astro.props;
       </div>
 
       <div class="form-field">
-        <label class="form-label" for="field-difficulty">Perceived Difficulty</label>
+        <label class="form-label" for="field-difficulty">Perceived difficulty</label>
         <select class="form-select" id="field-difficulty" name="difficulty">
           {DIFFICULTY_LEVELS.map((diff) => (
             <option value={diff} selected={diff === starterTrack.entry.data.difficulty}>
@@ -85,7 +82,7 @@ const { starterTrack } = Astro.props;
       </div>
 
       <div class="form-field">
-        <label class="form-label" for="field-rating">Author Star Rating (1.0 – 5.0)</label>
+        <label class="form-label" for="field-rating">Author rating (1.0–5.0)</label>
         <input
           class="form-input tabular"
           id="field-rating"
@@ -100,7 +97,7 @@ const { starterTrack } = Astro.props;
       </div>
 
       <div class="form-field">
-        <label class="form-label" for="field-surface">Surface &amp; Underfoot Notes</label>
+        <label class="form-label" for="field-surface">Surface notes</label>
         <input
           class="form-input"
           id="field-surface"
@@ -111,7 +108,7 @@ const { starterTrack } = Astro.props;
       </div>
 
       <div class="form-field">
-        <label class="form-label" for="field-season">Best Season</label>
+        <label class="form-label" for="field-season">Best season</label>
         <input
           class="form-input"
           id="field-season"
@@ -122,7 +119,7 @@ const { starterTrack } = Astro.props;
       </div>
 
       <div class="form-field">
-        <label class="form-label" for="field-water">Water Availability</label>
+        <label class="form-label" for="field-water">Water availability</label>
         <input
           class="form-input"
           id="field-water"
@@ -133,7 +130,7 @@ const { starterTrack } = Astro.props;
       </div>
 
       <div class="form-field">
-        <label class="form-label" for="field-gear">Recommended Gear Callout</label>
+        <label class="form-label" for="field-gear">Recommended gear</label>
         <input
           class="form-input"
           id="field-gear"
@@ -144,7 +141,7 @@ const { starterTrack } = Astro.props;
       </div>
 
       <div class="form-field form-field-full">
-        <label class="form-label" for="field-summary">Card Summary (1–2 sentences)</label>
+        <label class="form-label" for="field-summary">Card summary</label>
         <input
           class="form-input"
           id="field-summary"
@@ -156,9 +153,7 @@ const { starterTrack } = Astro.props;
       </div>
 
       <div class="form-field form-field-full">
-        <label class="form-label" for="field-body">
-          Full Written Review
-        </label>
+        <label class="form-label" for="field-body">Full written review</label>
         <textarea class="form-textarea" id="field-body" name="body" required
 >## How the Track Feels Underfoot
 
@@ -172,35 +167,32 @@ Share where the gradient bites hardest and what gear or water setup worked best.
 
     <div class="hero-cta-buttons">
       <button type="submit" class="btn btn-primary btn-lg">
-        <Icon name="check" size={18} />
-        <span>Save Review</span>
+        <Icon name="check" size={16} />
+        <span>Save review</span>
       </button>
       <button type="button" class="btn btn-secondary btn-lg" id="export-md-btn">
-        <Icon name="download" size={18} />
-        <span>Download Review Copy</span>
+        <Icon name="download" size={16} />
+        <span>Download markdown</span>
       </button>
     </div>
   </form>
 
   <aside class="verdict-sidebar" aria-label="Live Written Review Preview">
     <div>
-      <div class="section-eyebrow">
-        <Icon name="activity" size={15} />
-        <span>Live Combined Review Preview</span>
-      </div>
+      <span class="section-eyebrow">Live preview</span>
       <h3 class="section-title" id="preview-title">{starterTrack.entry.data.title}</h3>
       <p class="stat-subtext" id="preview-subtitle">{starterTrack.entry.data.subtitle}</p>
     </div>
 
     <ul class="verdict-list">
       <li class="verdict-item">
-        <span class="verdict-item-label">Author Rating</span>
+        <span class="verdict-item-label">Author rating</span>
         <span class="verdict-item-value tabular" id="preview-rating">
-          ★ {starterTrack.entry.data.rating.toFixed(1)} / 5.0
+          {starterTrack.entry.data.rating.toFixed(1)} / 5.0
         </span>
       </li>
       <li class="verdict-item">
-        <span class="verdict-item-label">Auto Effort Score</span>
+        <span class="verdict-item-label">Effort score</span>
         <span class="verdict-item-value tabular" id="preview-effort">
           {starterTrack.gpx.effortScore} / 100 ({starterTrack.gpx.effortCategory})
         </span>
@@ -212,13 +204,13 @@ Share where the gradient bites hardest and what gear or water setup worked best.
         </span>
       </li>
       <li class="verdict-item">
-        <span class="verdict-item-label">Water Notes</span>
+        <span class="verdict-item-label">Water</span>
         <span class="verdict-item-value" id="preview-water">
           {starterTrack.entry.data.waterNotes}
         </span>
       </li>
       <li class="verdict-item">
-        <span class="verdict-item-label">Gear Callout</span>
+        <span class="verdict-item-label">Gear</span>
         <span class="verdict-item-value" id="preview-gear">
           {starterTrack.entry.data.gearCallout}
         </span>
@@ -226,8 +218,7 @@ Share where the gradient bites hardest and what gear or water setup worked best.
     </ul>
 
     <div class="auto-verdict-callout" id="preview-body">
-      Drop a GPX file or edit the review fields on the left to preview your published trail
-      review in real time.
+      Drop a GPX file or edit the fields to preview your trail review.
     </div>
   </aside>
 </div>

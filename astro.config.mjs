@@ -5,6 +5,11 @@ export default defineConfig({
   site: 'https://username.github.io',
   base: '/gpxtrace',
   output: 'static',
+  compressHTML: true,
+  prefetch: {
+    prefetchAll: false,
+    defaultStrategy: 'hover',
+  },
   image: {
     service: passthroughImageService(),
   },

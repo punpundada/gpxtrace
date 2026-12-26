@@ -22,7 +22,7 @@ export function updateAutomatedReviewDom(gpx: GpxTrackAnalysis): void {
   };
 
   setText('[data-auto-effort-score]', String(gpx.effortScore));
-  setText('[data-auto-effort-cat]', `${gpx.effortCategory} Grade`);
+  setText('[data-auto-effort-cat]', `${gpx.effortCategory} grade`);
   setText('[data-auto-verdict]', gpx.autoVerdict);
   setAttr('[data-auto-dist-val]', 'data-unit-km', String(gpx.totalDistanceKm));
   setText('[data-auto-points]', `${gpx.pointCount} GPS pts`);
@@ -125,7 +125,7 @@ export function mountUploadStudio(): void {
     };
     setPreview('preview-title', String(fd.get('title') || ''));
     setPreview('preview-subtitle', String(fd.get('subtitle') || ''));
-    setPreview('preview-rating', `★ ${Number(fd.get('rating') || 4.8).toFixed(1)} / 5.0`);
+    setPreview('preview-rating', `${Number(fd.get('rating') || 4.8).toFixed(1)} / 5.0`);
     setPreview('preview-surface', String(fd.get('surface') || ''));
     setPreview('preview-water', String(fd.get('waterNotes') || ''));
     setPreview('preview-gear', String(fd.get('gearCallout') || ''));
@@ -167,7 +167,7 @@ export function mountUploadStudio(): void {
 
       syncFormToPreview();
       setLoadingProgress(
-        `Ready! Plotted ${parsed.totalDistanceKm.toFixed(2)} km on the map with a full route breakdown.`,
+        `Plotted ${parsed.totalDistanceKm.toFixed(2)} km on the map with a full route breakdown.`,
         100,
       );
       showToast(`Loaded ${filename} (${parsed.pointCount} points)`);
@@ -216,8 +216,8 @@ export function mountUploadStudio(): void {
     const saved = saveCustomReviewFromForm(form, currentGpxAnalysis);
     showToast(
       saved
-        ? 'Saved GPX track & review to your feed!'
-        : 'Saved reviews list is full — download your review copy instead.',
+        ? 'Saved GPX track and review to your feed'
+        : 'Saved reviews list is full — download your markdown copy instead',
     );
   });
 
